@@ -1,4 +1,6 @@
-#include "lab.h"
+﻿#include "bench.h"
+#include "io.h"
+#include "sort.h"
 
 int benchmark(void)
 {
@@ -6,7 +8,8 @@ int benchmark(void)
     FILE *out = fopen("times.csv", "w");
     if (out == NULL)
         return 1;
-    fprintf(out, "\xEF\xBB\xBFРазмер;Прямой выбор, мс;Хоар, мс\n");
+    fprintf(out, "%c%c%c", 239, 187, 191);
+    fprintf(out, "Размер;Прямой выбор, мс;Хоар, мс\n");
 
     for (int i = 0; i < 8; i++) {
         char name[40];

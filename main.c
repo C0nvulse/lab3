@@ -1,4 +1,5 @@
-#include "lab.h"
+﻿#include "io.h"
+#include "bench.h"
 #include <string.h>
 #include <windows.h>
 

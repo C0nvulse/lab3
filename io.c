@@ -1,46 +1,9 @@
-#include "lab.h"
+﻿#include "io.h"
+#include "sort.h"
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
 #include <limits.h>
-#include <windows.h>
-
-int enqueue(Queue *q, int value)
-{
-    Node *p = malloc(sizeof(Node));
-    if (p == NULL)
-        return 0;
-    p->value = value;
-    p->next = NULL;
-    p->prev = q->last;
-    if (q->last == NULL)
-        q->first = p;
-    else
-        q->last->next = p;
-    q->last = p;
-    q->size++;
-    return 1;
-}
-
-void dequeue(Queue *q)
-{
-    Node *p = q->first;
-    if (p == NULL)
-        return;
-    q->first = p->next;
-    if (q->first == NULL)
-        q->last = NULL;
-    else
-        q->first->prev = NULL;
-    free(p);
-    q->size--;
-}
-
-void clear_queue(Queue *q)
-{
-    while (q->first != NULL)
-        dequeue(q);
-}
 
 int read_queue(FILE *file, Queue *q)
 {
@@ -74,80 +37,6 @@ void print_queue(FILE *file, Queue *q)
     for (Node *p = q->first; p != NULL; p = p->next)
         fprintf(file, "%d ", p->value);
     fprintf(file, "\n");
-}
-
-int copy_queue(Queue *from, Queue *to)
-{
-    for (Node *p = from->first; p != NULL; p = p->next)
-        if (!enqueue(to, p->value))
-            return 0;
-    return 1;
-}
-
-void swap(Node *a, Node *b)
-{
-    int temp = a->value;
-    a->value = b->value;
-    b->value = temp;
-}
-
-void selection_sort(Queue *q)
-{
-    for (Node *i = q->first; i != NULL; i = i->next) {
-        Node *min = i;
-        for (Node *j = i->next; j != NULL; j = j->next)
-            if (j->value < min->value)
-                min = j;
-        swap(i, min);
-    }
-}
-
-void quick_sort(Node *first, Node *last, int n)
-{
-    while (n > 1) {
-        Node *middle = first;
-        for (int k = 0; k < n / 2; k++)
-            middle = middle->next;
-        int pivot = middle->value;
-        Node *left = first, *right = last;
-        int i = 0, j = n - 1;
-
-        while (i <= j) {
-            while (i <= j && left->value < pivot) {
-                left = left->next;
-                i++;
-            }
-            while (i <= j && right->value > pivot) {
-                right = right->prev;
-                j--;
-            }
-            if (i <= j) {
-                swap(left, right);
-                left = left->next;
-                right = right->prev;
-                i++;
-                j--;
-            }
-        }
-
-        if (j + 1 < n - i) {
-            quick_sort(first, right, j + 1);
-            first = left;
-            n = n - i;
-        } else {
-            quick_sort(left, last, n - i);
-            last = right;
-            n = j + 1;
-        }
-    }
-}
-
-double now_ms(void)
-{
-    LARGE_INTEGER ticks, frequency;
-    QueryPerformanceCounter(&ticks);
-    QueryPerformanceFrequency(&frequency);
-    return 1000.0 * ticks.QuadPart / frequency.QuadPart;
 }
 
 int sort_and_save(Queue *q)
